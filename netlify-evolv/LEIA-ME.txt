@@ -1,0 +1,14 @@
+EVOLV - site estático (portfólio de João Carlos Macêdo)
+
+Arquivos:
+  index.html  - o site inteiro (HTML, CSS e JavaScript)
+  _headers    - cabeçalhos de segurança e cache do Netlify
+  robots.txt  - permite que buscadores indexem o site
+
+Como publicar no Netlify (grátis):
+  1. Entre em https://app.netlify.com/drop (faça login antes, para o site não expirar).
+  2. Arraste esta PASTA para a página.
+  3. Abra o endereço que o Netlify mostrar, numa aba nova.
+
+Observação: o site carrega GSAP, Lenis, Three.js e as fontes por CDN (precisa de internet).
+A faixa de diagnóstico só aparece se o endereço terminar com #debug.
