@@ -428,7 +428,7 @@ html.so-anel,html.so-anel *{cursor:none!important}
         <article class="proj cut">
           <div class="img cut"><div data-par="-3"></div><span class="mono tag">Projeto 01 · Web</span></div>
           <span class="mono">Projeto 01</span>
-          <h3>Sistema para Frigorifico</h3>
+          <h3>Sistema para Frigorífico</h3>
           <p>Sistema de gestão com controle de abate, rastreabilidade e integração com balanças em rede. Em desenvolvimento</p>
           <span class="btn" role="button" aria-disabled="true" tabindex="-1">Em breve</span>
         </article>
@@ -452,7 +452,7 @@ html.so-anel,html.so-anel *{cursor:none!important}
 
   <section class="tech" id="tecnologias">
     <div class="wrap">
-      <span class="mono sl">Tecnologias <span class="cnt">[ 05 ]</span></span>
+      <span class="mono sl">Tecnologias <span class="cnt">[ 04 ]</span></span>
       <h2>Ferramentas<br>do ofício</h2>
       <div class="list">
         <div><span class="mono">01 · Linguagem</span><b>Java</b><code>System.out.println("Olá");</code></div>
@@ -537,9 +537,17 @@ document.addEventListener('DOMContentLoaded',function(){if(!window.fxRan){window
     deck.addEventListener('pointerup',function(e){var dx=Math.abs(e.clientX-x0),dy=Math.abs(e.clientY-y0);if(x0!==null&&dx>40&&dx>dy){man();}x0=null;});
     deck.addEventListener('pointercancel',function(){x0=null;});
     if(reduce){pb.hidden=true;return;}
+    /* segurando o card (mouse, toque ou teclado), o carrossel espera; ao soltar, a contagem recomeça */
+    var segurando=false;
+    function prender(){if(segurando){return;}segurando=true;clearTimeout(tm);resta=Math.max(0,resta-(Date.now()-inicio));}
+    function largar(){if(!segurando){return;}segurando=false;/* sobrou pouco: ganha meio segundo */if(resta<700){resta+=500;}if(visible){sched(resta);}}
+    deck.addEventListener('pointerdown',prender);
+    deck.addEventListener('keydown',function(e){if(e.key===' '||e.key==='Enter'){prender();}});
+    ['pointerup','pointercancel','keyup','blur'].forEach(function(n){window.addEventListener(n,largar);});
     pb.addEventListener('click',function(){paused=!paused;pb.textContent=paused?'Girar':'Pausar';});
     var tm=null;
-    function sched(){clearTimeout(tm);tm=setTimeout(function(){if(visible&&!paused){swap();}if(visible){sched();}},3600);}
+    var CICLO=3000,resta=CICLO,inicio=0;
+    function sched(ms){clearTimeout(tm);if(segurando){return;}resta=ms||CICLO;inicio=Date.now();tm=setTimeout(function(){if(visible&&!paused){swap();}if(visible){sched();}},resta);}
     new IntersectionObserver(function(en){
       var v=en[0].intersectionRatio>=.85;
       if(v&&!visible){visible=true;sched();}else if(!v&&visible){visible=false;clearTimeout(tm);}
@@ -848,5 +856,57 @@ document.addEventListener('DOMContentLoaded',function(){if(!window.fxRan){window
   ScrollTrigger.sort();ScrollTrigger.refresh();
 })();
 </script>
+<style>
+/* segurar para revelar */
+.proj,.dcard{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.hud{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:1.2rem;padding:8%;background:rgba(8,7,16,.9);color:#f5f0ff;clip-path:inset(50% 0 50% 0);opacity:0;transition:clip-path .35s,opacity .25s;pointer-events:none}
+.hud::before{content:"";position:absolute;inset:14px;border:2px solid #D9B56D;clip-path:polygon(0 0,28px 0,28px 2px,2px 2px,2px 28px,0 28px,0 calc(100% - 28px),2px calc(100% - 28px),2px calc(100% - 2px),28px calc(100% - 2px),28px 100%,calc(100% - 28px) 100%,calc(100% - 28px) calc(100% - 2px),calc(100% - 2px) calc(100% - 2px),calc(100% - 2px) calc(100% - 28px),100% calc(100% - 28px),100% 28px,calc(100% - 2px) 28px,calc(100% - 2px) 2px,calc(100% - 28px) 2px,calc(100% - 28px) 0,100% 0,100% 100%,0 100%)}
+.hud b{font:700 clamp(18px,2vw,30px)/1.2 Archivo,sans-serif}
+.hud span{font:13px/1.4 monospace;text-transform:uppercase;border:1px solid rgba(169,139,234,.6);padding:.5em .8em}
+.proj.aberto .hud,.dcard.aberto .hud{clip-path:inset(0);opacity:1}
+.dica{position:absolute;right:12px;bottom:12px;z-index:2;font:11px monospace;text-transform:uppercase;background:#080710;color:#D9B56D;padding:6px 9px}
+.anelh{position:fixed;width:64px;height:64px;margin:-32px 0 0 -32px;z-index:700;pointer-events:none;opacity:0;transform:rotate(-90deg)}
+.anelh circle{fill:none;stroke:#D9B56D;stroke-width:3;stroke-dasharray:176;stroke-dashoffset:176}
+.anelh.on{opacity:1}
+.anelh.on circle{stroke-dashoffset:0;transition:stroke-dashoffset .4s linear}
+</style>
+<script>
+(function(){
+  var dados=[['Controle de abate','Rastreabilidade','Balanças em rede'],['Seção de mapas','Seção de agentes'],['Cadastro','Login','Consulta de saldo']];
+  /* cards do Conceito: texto provisório, troque aqui */
+  var cima=[['Ficha do dev','Curso: Engenharia de Software','Foco: frontend, backend, sistemas e games','Ferramentas: Java, JavaScript, C, HTML e CSS'],['Linha do tempo','01 · Algoritmo em Portugol','02 · Sistema bancário web','Agora: projetos em desenvolvimento']];
+  var anel=document.createElement('div');
+  anel.innerHTML='<svg class="anelh" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28"/></svg>';
+  anel=anel.firstChild;document.body.appendChild(anel);
+  function montar(card,img,titulo,itens){
+    if(!img||!itens){return;}
+    img.insertAdjacentHTML('beforeend','<span class="dica">Segure para revelar</span><div class="hud"><b>'+titulo+'</b>'+itens.slice(titulo===itens[0]?1:0).map(function(t){return '<span>'+t+'</span>';}).join('')+'</div>');
+    card.tabIndex=0;
+    var t,x,y;
+    function soltar(){clearTimeout(t);card.classList.remove('aberto');anel.classList.remove('on');}
+    function segurar(px,py){soltar();if(px!==null){anel.style.left=px+'px';anel.style.top=py+'px';void anel.getBoundingClientRect();anel.classList.add('on');}
+      t=setTimeout(function(){card.classList.add('aberto');anel.classList.remove('on');},400);}
+    card.addEventListener('pointerdown',function(e){if(e.button){return;}x=e.clientX;y=e.clientY;segurar(x,y);});
+    card.addEventListener('pointermove',function(e){if(Math.abs(e.clientX-x)>12||Math.abs(e.clientY-y)>12){clearTimeout(t);anel.classList.remove('on');}});
+    ['pointerup','pointercancel','pointerleave','blur'].forEach(function(n){card.addEventListener(n,soltar);});
+    card.addEventListener('keydown',function(e){if(e.key===' '||e.key==='Enter'){e.preventDefault();if(!e.repeat){segurar(null);}}});
+    card.addEventListener('keyup',soltar);
+    card.addEventListener('contextmenu',function(e){e.preventDefault();});
+    card.addEventListener('dragstart',function(e){e.preventDefault();});
+  }
+  document.querySelectorAll('.proj').forEach(function(c,i){var h=c.querySelector('h3');montar(c,c.querySelector('.img'),h.textContent,dados[i]);});
+  document.querySelectorAll('.dcard').forEach(function(c,i){montar(c,c,cima[i]&&cima[i][0],cima[i]);});
+  window.addEventListener('scroll',function(){anel.classList.remove('on');},{passive:true});
+})();
+</script>
+<style>
+@media (max-width:767px){
+  .dica{top:12px;bottom:auto}
+  #tecnologias .list{grid-template-columns:minmax(0,1fr)}
+  .hud{gap:6px;padding:24px}
+  .hud b{font-size:17px}
+  .hud span{font-size:11px;padding:.3em .6em}
+}
+</style>
 </body>
 </html>
